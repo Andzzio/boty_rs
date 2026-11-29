@@ -48,7 +48,7 @@ impl ServerClient {
 impl Display for ServerClient {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         if let Some((last_message, history)) = self.messages.split_last() {
-            writeln!(f, "<chat_history_start>")?;
+            writeln!(f, "<chat_history>")?;
             for message in history {
                 writeln!(f, "{message}")?;
             }
@@ -57,7 +57,7 @@ impl Display for ServerClient {
                 writeln!(f, "{}", self.summary)?;
                 writeln!(f, "</previous_history_summary>")?;
             }
-            writeln!(f, "</chat_history_end>")?;
+            writeln!(f, "</chat_history>")?;
             writeln!(f, "<current_user_message>")?;
             writeln!(f, "{last_message}")?;
             writeln!(f, "</current_user_message>")?;

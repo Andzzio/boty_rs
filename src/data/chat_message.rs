@@ -9,6 +9,6 @@ pub struct ChatMessage {
 }
 impl Display for ChatMessage {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "[{}]: {}", self.author, self.content)
+        write!(f, "<msg author='{}'/>{}</msg>", self.author, self.content)
     }
 }
