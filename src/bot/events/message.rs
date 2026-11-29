@@ -1,5 +1,6 @@
 use rand::random_range;
 use serenity::model::channel::Message;
+use tracing::{debug, error};
 
 use crate::bot::framework::{Data, Error, get_message_history, record_message};
 
@@ -23,14 +24,14 @@ pub async fn message(
     }
     let prob: u8 = random_range(0..100);
     if !new_message.content.to_lowercase().trim().contains("boty") {
-        println!("Probabilidad obtenida: {}", prob);
-        if prob <= 20 {
+        debug!("Probabilidad obtenida: {}", prob);
+        if prob <= 15 {
             bot_llm_response(framework, new_message).await?;
         }
     }
     match new_message.content.to_lowercase().trim() {
         "hola" => {
-            println!("Thinking...");
+            debug!("Thinking...");
             if let Err(why) = new_message
                 .channel_id
                 .say(
@@ -39,12 +40,12 @@ pub async fn message(
                 )
                 .await
             {
-                println!("Error sending message {why:?}");
+                error!("Error sending message {why:?}");
             }
             Ok(())
         }
         "bye" | "chau" => {
-            println!("Thinking...");
+            debug!("Thinking...");
             if let Err(why) = new_message
                 .channel_id
                 .say(
@@ -53,7 +54,7 @@ pub async fn message(
                 )
                 .await
             {
-                println!("Error sending message {why:?}");
+                error!("Error sending message {why:?}");
             }
             Ok(())
         }
@@ -77,7 +78,7 @@ async fn bot_llm_response(
     let response: String = match llm_provider.generate(&full_prompt).await {
         Ok(text) => text,
         Err(err) => {
-            eprintln!("{:#}", err);
+            error!("{:#}", err);
             new_message
                 .channel_id
                 .say(

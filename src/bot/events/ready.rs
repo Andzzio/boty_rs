@@ -1,5 +1,6 @@
 use serenity::model::gateway::Ready;
+use tracing::info;
 
 pub async fn ready(data_about_bot: &Ready) {
-    println!("Connected as {}", data_about_bot.user.name);
+    info!("Connected as {}", data_about_bot.user.name);
 }

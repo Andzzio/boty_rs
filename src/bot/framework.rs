@@ -3,6 +3,7 @@ use std::collections::HashMap;
 use poise::{Framework, FrameworkOptions};
 use serenity::model::id::GuildId;
 use tokio::sync::RwLock;
+use tracing::error;
 
 use crate::{
     bot::{
@@ -11,10 +12,12 @@ use crate::{
     },
     data::{chat_message::ChatMessage, server_client::ServerClient},
     llm::llm_provider::LLMProvider,
+    tts::voice_provider::VoiceProvider,
 };
 
 pub struct Data {
     pub llm: Box<dyn LLMProvider>,
+    pub tts: Box<dyn VoiceProvider>,
     pub server_clients: RwLock<HashMap<GuildId, ServerClient>>,
 }
 pub type Error = anyhow::Error;
@@ -22,6 +25,7 @@ pub type Context<'a> = poise::Context<'a, Data, Error>;
 
 pub fn build_framework(
     llm: Box<dyn LLMProvider>,
+    tts: Box<dyn VoiceProvider>,
     server_clients: RwLock<HashMap<GuildId, ServerClient>>,
 ) -> Framework<Data, Error> {
     poise::Framework::builder()
@@ -35,6 +39,7 @@ pub fn build_framework(
                 poise::builtins::register_globally(ctx, &framework.options().commands).await?;
                 Ok(Data {
                     llm,
+                    tts,
                     server_clients,
                 })
             })
@@ -63,7 +68,7 @@ pub async fn record_message(
     println!("{server}");
     let compression_prompt = server.prepare_to_compress();
     if let Err(err) = server.save(guild_id) {
-        eprintln!("Error saving history: {err}");
+        error!("Error saving history: {err}");
     }
     drop(clients);
     let Some(prompt) = compression_prompt else {
@@ -73,7 +78,7 @@ pub async fn record_message(
     let new_summary: String = match llm_provider.generate(&prompt).await {
         Ok(text) => text,
         Err(err) => {
-            eprintln!("{:#}", err);
+            error!("{:#}", err);
             String::new()
         }
     };
@@ -84,7 +89,7 @@ pub async fn record_message(
     });
     server.summary = new_summary;
     if let Err(err) = server.save(guild_id) {
-        eprintln!("Error saving history: {err}");
+        error!("Error saving history: {err}");
     }
     print!("\x1B[2J\x1B[1;1H");
     println!("{server}");
