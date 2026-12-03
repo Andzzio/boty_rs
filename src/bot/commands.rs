@@ -10,8 +10,19 @@ pub async fn hola(
     #[description = "Hola"] user: Option<User>,
 ) -> anyhow::Result<()> {
     let u = user.as_ref().unwrap_or_else(|| ctx.author());
+    let guild_id = ctx.guild_id();
     let response = format!("Hola {}", u.name);
-    ctx.say(response).await?;
+    ctx.say(response.clone()).await?;
+    record_message(ctx.framework(), guild_id, response, String::from("boty")).await;
+    Ok(())
+}
+
+#[command(slash_command)]
+pub async fn sorry(ctx: Context<'_>) -> anyhow::Result<()> {
+    let guild_id = ctx.guild_id();
+    let response = format!("Perdón fuí un bot malo, me perdonas {}?", ctx.author().name);
+    ctx.say(response.clone()).await?;
+    record_message(ctx.framework(), guild_id, response, String::from("boty")).await;
     Ok(())
 }
 #[command(slash_command)]

@@ -7,7 +7,7 @@ use tracing::error;
 
 use crate::{
     bot::{
-        commands::{hablar, hola},
+        commands::{hablar, hola, sorry},
         event_handler::event_handler,
     },
     data::{chat_message::ChatMessage, server_client::ServerClient},
@@ -30,7 +30,7 @@ pub fn build_framework(
 ) -> Framework<Data, Error> {
     poise::Framework::builder()
         .options(FrameworkOptions {
-            commands: vec![hola(), hablar()],
+            commands: vec![hola(), sorry(), hablar()],
             event_handler: |framework, event| Box::pin(event_handler(framework, event)),
             ..Default::default()
         })
